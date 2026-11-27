@@ -1,0 +1,27 @@
+name: build-windows
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3261ba6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        env:
+          AIRHAND_SERVER: 47.107.35.143:4433
+          AIRHAND_SERVER_FP: 367536cb7ef27c00848962ab163d199e9617ecb6335135f73ad3f28ff7b722ba
+        run: |
+          cd client
+          npm install
+          npm run tauri build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airhand-windows
+          path: |
+            client/src-tauri/target/release/bundle/nsis/*.exe
+            client/src-tauri/target/release/airhand.exe
